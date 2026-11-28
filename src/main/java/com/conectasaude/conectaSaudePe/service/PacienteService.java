@@ -72,6 +72,12 @@ public class PacienteService {
         return pacienteToDto(pacienteAtualizado);
     }
 
+    public PacienteDTO buscarPacientePorId(Long id) {
+        Paciente paciente = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Paciente não encontrado com o ID: " + id));
+        return pacienteToDto(paciente);
+    }
+
     public void deletarPaciente(Long id) {
         Paciente paciente = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Paciente não encontrado com o ID: " + id));

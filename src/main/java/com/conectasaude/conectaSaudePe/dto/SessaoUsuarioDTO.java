@@ -20,6 +20,7 @@ import lombok.Setter;
 public class SessaoUsuarioDTO {
 
     private Long id;
+    private Long idPaciente;
     private String nome;
     private String email;
     private String perfil;

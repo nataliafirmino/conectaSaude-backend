@@ -3,7 +3,9 @@ package com.conectasaude.conectaSaudePe.service;
 import com.conectasaude.conectaSaudePe.dto.LoginDTO;
 import com.conectasaude.conectaSaudePe.dto.SessaoUsuarioDTO;
 import com.conectasaude.conectaSaudePe.entity.Usuario;
+import com.conectasaude.conectaSaudePe.entity.Paciente;
 import com.conectasaude.conectaSaudePe.repository.UsuarioRepository;
+import com.conectasaude.conectaSaudePe.repository.PacienteRepository;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -25,6 +27,9 @@ public class AuthService {
     private UsuarioRepository usuarioRepository;
 
     @Autowired
+    private PacienteRepository pacienteRepository;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     public SessaoUsuarioDTO login(LoginDTO dto, HttpSession session) {
@@ -34,9 +39,11 @@ public class AuthService {
 
     public SessaoUsuarioDTO loginAdmin(LoginDTO dto, HttpSession session) {
         Usuario usuario = buscarEValidarUsuario(dto);
+
         if (!"ROLE_ADMIN".equals(usuario.getPerfil())) {
             throw new RuntimeException("Acesso negado: usuário não possui perfil de administrador.");
         }
+
         return criarSessao(usuario, session);
     }
 
@@ -48,12 +55,26 @@ public class AuthService {
                 || !passwordEncoder.matches(dto.getSenha(), usuario.getSenha())) {
             throw new RuntimeException("E-mail ou senha inválidos.");
         }
+
         return usuario;
     }
 
     private SessaoUsuarioDTO criarSessao(Usuario usuario, HttpSession session) {
+
+        Long idPaciente = null;
+
+        if ("ROLE_PACIENTE".equals(usuario.getPerfil())) {
+            Paciente paciente = pacienteRepository.findByUsuarioId(usuario.getId())
+                    .orElseThrow(() -> new RuntimeException(
+                            "Paciente não encontrado para este usuário."
+                    ));
+
+            idPaciente = paciente.getId();
+        }
+
         SessaoUsuarioDTO sessaoDTO = new SessaoUsuarioDTO(
                 usuario.getId(),
+                idPaciente,
                 usuario.getNome(),
                 usuario.getEmail(),
                 usuario.getPerfil(),
@@ -70,7 +91,11 @@ public class AuthService {
         context.setAuthentication(auth);
         SecurityContextHolder.setContext(context);
 
-        session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, context);
+        session.setAttribute(
+                HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+                context
+        );
+
         session.setAttribute(SESSAO_KEY, sessaoDTO);
 
         return sessaoDTO;
@@ -78,10 +103,12 @@ public class AuthService {
 
     public SessaoUsuarioDTO obterSessao(HttpSession session) {
         Object atributo = session.getAttribute(SESSAO_KEY);
+
         if (atributo instanceof SessaoUsuarioDTO sessaoDTO) {
             return sessaoDTO;
         }
-        return new SessaoUsuarioDTO(null, null, null, null, false);
+
+        return new SessaoUsuarioDTO(null, null, null, null, null, false);
     }
 
     public void logout(HttpSession session) {

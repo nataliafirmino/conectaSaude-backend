@@ -30,6 +30,11 @@ public class PacienteController {
         return ResponseEntity.ok(pacientes);
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<PacienteDTO> buscarPorId(@PathVariable Long id) {
+        return ResponseEntity.ok(service.buscarPacientePorId(id));
+    }
+
     @PutMapping("/{id}")
     public ResponseEntity<PacienteDTO> atualizar(@PathVariable Long id, @RequestBody @Valid PacienteDTO dto) {
         PacienteDTO pacienteAtualizado = service.atualizarPaciente(id, dto);
