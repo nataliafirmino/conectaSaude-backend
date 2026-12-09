@@ -69,7 +69,7 @@ public class ConsultaService {
     }
 
     public List<ConsultaDTO> listarConsultas() {
-        return consultaRepository.findAll().stream()
+        return consultaRepository.listarTodasComRelacionamentos().stream()
                 .map(this::ConsultaToDto)
                 .toList();
     }
@@ -93,6 +93,42 @@ public class ConsultaService {
         return ConsultaToDto(consultaAtualizada);
     }
 
+    public ConsultaDTO atualizarStatus(Long idConsulta, StatusConsulta novoStatus) {
+
+        Consulta consulta = consultaRepository.findById(idConsulta)
+                .orElseThrow(() -> new RuntimeException(
+                        "Consulta não encontrada com o ID: " + idConsulta
+                ));
+
+        if (novoStatus == null) {
+            throw new RuntimeException("O novo status da consulta é obrigatório.");
+        }
+
+        if (consulta.getStatus() == StatusConsulta.CANCELADA) {
+            throw new RuntimeException(
+                    "Não é possível atualizar uma consulta cancelada."
+            );
+        }
+
+        if (consulta.getStatus() == StatusConsulta.REALIZADA) {
+            throw new RuntimeException(
+                    "Não é possível atualizar uma consulta já realizada."
+            );
+        }
+
+        if (novoStatus == StatusConsulta.AGENDADA) {
+            throw new RuntimeException(
+                    "Não é permitido retornar uma consulta para o status AGENDADA."
+            );
+        }
+
+        consulta.setStatus(novoStatus);
+
+        Consulta atualizada = consultaRepository.save(consulta);
+
+        return ConsultaToDto(atualizada);
+    }
+
     private ConsultaDTO ConsultaToDto(Consulta consulta) {
         ConsultaDTO consultaDto = new ConsultaDTO();
         consultaDto.setId(consulta.getId());
@@ -106,6 +142,10 @@ public class ConsultaService {
                 consulta.getPaciente().getUsuario() != null
                         ? consulta.getPaciente().getUsuario().getNome()
                         : null
+        );
+
+        consultaDto.setCidadePaciente(
+                consulta.getPaciente().getCidadeOrigem()
         );
 
         consultaDto.setIdHospital(consulta.getHospital().getId());

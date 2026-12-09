@@ -1,7 +1,6 @@
 package com.conectasaude.conectaSaudePe.controller;
 
-import com.conectasaude.conectaSaudePe.dto.LoginDTO;
-import com.conectasaude.conectaSaudePe.dto.PacienteDTO;
+ import com.conectasaude.conectaSaudePe.dto.PacienteDTO;
 import com.conectasaude.conectaSaudePe.service.PacienteService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;

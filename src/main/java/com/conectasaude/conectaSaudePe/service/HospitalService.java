@@ -8,6 +8,7 @@ import com.conectasaude.conectaSaudePe.repository.HospitalRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -21,10 +22,18 @@ public class HospitalService {
 
     public HospitalDTO salvarHospital(HospitalDTO dto) {
         Hospital hospital = new Hospital();
-        hospital.setNome(dto.getNome());
-        hospital.setEndereco(dto.getEndereco());
-        hospital.setTelefone(dto.getTelefone());
+        hospital.setNome(dto.getNome().trim());
+        hospital.setEndereco(dto.getEndereco().trim());
+        hospital.setTelefone(dto.getTelefone().trim());
+        hospital.setEmail(
+                dto.getEmail() != null && !dto.getEmail().isBlank()
+                        ? dto.getEmail().trim()
+                        : null
+        );
         hospital.setAtivo(dto.getAtivo() != null ? dto.getAtivo() : true);
+        hospital.setEspecialidades(
+                dto.getEspecialidades() != null ? new ArrayList<>(dto.getEspecialidades()) : new ArrayList<>()
+        );
 
         return hospitalToDto(repository.save(hospital));
     }
@@ -39,11 +48,19 @@ public class HospitalService {
         Hospital hospital = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Hospital não encontrado com o ID: " + id));
 
-        hospital.setNome(dto.getNome());
-        hospital.setEndereco(dto.getEndereco());
-        hospital.setTelefone(dto.getTelefone());
+        hospital.setNome(dto.getNome().trim());
+        hospital.setEndereco(dto.getEndereco().trim());
+        hospital.setTelefone(dto.getTelefone().trim());
+        if (dto.getEmail() != null) {
+            hospital.setEmail(
+                    dto.getEmail().isBlank() ? null : dto.getEmail().trim()
+            );
+        }
         if (dto.getAtivo() != null) {
             hospital.setAtivo(dto.getAtivo());
+        }
+        if (dto.getEspecialidades() != null) {
+            hospital.setEspecialidades(new ArrayList<>(dto.getEspecialidades()));
         }
 
         return hospitalToDto(repository.save(hospital));
@@ -77,7 +94,11 @@ public class HospitalService {
         hospitalDto.setNome(hospital.getNome());
         hospitalDto.setEndereco(hospital.getEndereco());
         hospitalDto.setTelefone(hospital.getTelefone());
+        hospitalDto.setEmail(hospital.getEmail());
         hospitalDto.setAtivo(hospital.getAtivo());
+        hospitalDto.setEspecialidades(
+                hospital.getEspecialidades() != null ? new ArrayList<>(hospital.getEspecialidades()) : new ArrayList<>()
+        );
         return hospitalDto;
     }
 }

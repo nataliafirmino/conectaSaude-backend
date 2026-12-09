@@ -26,12 +26,12 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        // Rotas públicas: login/sessão e cadastro de paciente
+                        // Rotas públicas: login/sessão e cadastros iniciais
                         .requestMatchers("/auth", "/auth/**", "/admin/auth").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/paciente").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/paciente", "/admin").permitAll()
 
                         // Rotas exclusivas de Administrador (ROLE_ADMIN)
-                        .requestMatchers(HttpMethod.POST, "/admin").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/admin").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/hospital", "/medico").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/hospital/**", "/medico/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/hospital/desativar/**", "/medico/desativar/**").hasRole("ADMIN")

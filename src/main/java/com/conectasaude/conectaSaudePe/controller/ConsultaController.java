@@ -1,8 +1,10 @@
 package com.conectasaude.conectaSaudePe.controller;
 
 import com.conectasaude.conectaSaudePe.dto.ConsultaDTO;
+import com.conectasaude.conectaSaudePe.enums.StatusConsulta;
 import com.conectasaude.conectaSaudePe.service.ConsultaService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +18,11 @@ public class ConsultaController {
 
     @Autowired
     private ConsultaService service;
+
+    public record AtualizarStatusConsultaRequest(
+            @NotNull(message = "O status é obrigatório.")
+            StatusConsulta status
+    ) {}
 
     @PostMapping
     public ResponseEntity<ConsultaDTO> agendar(@RequestBody @Valid ConsultaDTO dto) {
@@ -36,5 +43,15 @@ public class ConsultaController {
     @PatchMapping("/{id}")
     public ResponseEntity<ConsultaDTO> cancelar(@PathVariable Long id) {
         return ResponseEntity.ok(service.cancelar(id));
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<ConsultaDTO> atualizarStatus(
+            @PathVariable Long id,
+            @RequestBody @Valid AtualizarStatusConsultaRequest request
+    ) {
+        return ResponseEntity.ok(
+                service.atualizarStatus(id, request.status())
+        );
     }
 }

@@ -1,6 +1,9 @@
 package com.conectasaude.conectaSaudePe.entity;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -8,7 +11,6 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
-
 public class Hospital {
 
     @Id
@@ -25,8 +27,19 @@ public class Hospital {
     @Column(nullable = false, length = 20)
     private String telefone;
 
+    @Column(name = "email", length = 150)
+    private String email;
+
     @Column(nullable = false)
     private Boolean ativo = true;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(
+            name = "hospital_especialidade",
+            joinColumns = @JoinColumn(name = "id_hospital")
+    )
+    @Column(name = "especialidade", nullable = false, length = 100)
+    private List<String> especialidades = new ArrayList<>();
 
     @ManyToMany(mappedBy = "hospitais")
     private List<Medico> medicos;

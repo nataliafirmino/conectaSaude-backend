@@ -29,6 +29,14 @@ public class PacienteService {
             throw new RuntimeException("E-mail já cadastrado!");
         }
 
+        if (dto.getCpf() == null || dto.getCpf().isBlank()) {
+            throw new RuntimeException("O CPF é obrigatório.");
+        }
+
+        if (dto.getSenha() == null || dto.getSenha().isBlank()) {
+            throw new RuntimeException("A senha é obrigatória.");
+        }
+
         Usuario usuario = new Usuario();
         usuario.setNome(dto.getNome());
         usuario.setEmail(dto.getEmail());
@@ -57,16 +65,37 @@ public class PacienteService {
                 .orElseThrow(() -> new RuntimeException("Paciente não encontrado com o ID: " + id));
 
         Usuario usuario = paciente.getUsuario();
-        usuario.setNome(dto.getNome());
-        usuario.setEmail(dto.getEmail());
+        if (usuario == null) {
+            throw new RuntimeException("Usuário vinculado ao paciente não encontrado.");
+        }
+
+        if (dto.getEmail() != null && !dto.getEmail().isBlank()) {
+            String novoEmail = dto.getEmail().trim();
+            usuarioRepository.findByEmail(novoEmail)
+                    .filter(outro -> !outro.getId().equals(usuario.getId()))
+                    .ifPresent(outro -> {
+                        throw new RuntimeException("E-mail já cadastrado por outro usuário.");
+                    });
+            usuario.setEmail(novoEmail);
+        }
+
+        if (dto.getNome() != null && !dto.getNome().isBlank()) {
+            usuario.setNome(dto.getNome().trim());
+        }
+
         if (dto.getSenha() != null && !dto.getSenha().isBlank()) {
             usuario.setSenha(passwordEncoder.encode(dto.getSenha()));
         }
 
-        paciente.setCpf(dto.getCpf());
-        paciente.setDataNascimento(dto.getDataNascimento());
-        paciente.setTelefone(dto.getTelefone());
-        paciente.setCidadeOrigem(dto.getCidadeOrigem());
+        if (dto.getDataNascimento() != null) {
+            paciente.setDataNascimento(dto.getDataNascimento());
+        }
+        if (dto.getTelefone() != null) {
+            paciente.setTelefone(dto.getTelefone());
+        }
+        if (dto.getCidadeOrigem() != null) {
+            paciente.setCidadeOrigem(dto.getCidadeOrigem());
+        }
 
         Paciente pacienteAtualizado = repository.save(paciente);
         return pacienteToDto(pacienteAtualizado);

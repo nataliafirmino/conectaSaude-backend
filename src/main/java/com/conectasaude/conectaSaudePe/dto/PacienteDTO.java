@@ -25,7 +25,6 @@ public class PacienteDTO {
     @NotBlank(message = "O nome é obrigatório.")
     private String nome;
 
-    @NotBlank(message = "O CPF é obrigatório.")
     private String cpf;
 
     private LocalDate dataNascimento;
@@ -38,9 +37,6 @@ public class PacienteDTO {
     @Email(message = "E-mail inválido.")
     private String email;
 
-    // O "truque" de segurança: a senha só é escrita (recebida), nunca lida (devolvida)
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
-    @NotBlank(message = "A senha é obrigatória.")
     private String senha;
-
 }

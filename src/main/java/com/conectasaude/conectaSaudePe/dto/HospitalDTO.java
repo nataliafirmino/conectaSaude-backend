@@ -5,6 +5,8 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.List;
+
 @Getter
 @Setter
 @JsonPropertyOrder({
@@ -12,7 +14,9 @@ import lombok.Setter;
         "nome",
         "endereco",
         "telefone",
-        "ativo"
+        "email",
+        "ativo",
+        "especialidades"
 })
 public class HospitalDTO {
 
@@ -27,5 +31,9 @@ public class HospitalDTO {
     @NotBlank(message = "O telefone do hospital é obrigatório.")
     private String telefone;
 
+    private String email;
+
     private Boolean ativo;
+
+    private List<String> especialidades;
 }

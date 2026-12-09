@@ -3,5 +3,6 @@ package com.conectasaude.conectaSaudePe.enums;
 public enum StatusConsulta {
     AGENDADA,
     CANCELADA,
-    REALIZADA;
+    REALIZADA,
+    CONFIRMADA;
 }

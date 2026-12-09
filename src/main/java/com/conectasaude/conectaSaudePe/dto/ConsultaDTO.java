@@ -20,6 +20,7 @@ import java.time.LocalTime;
         "status",
         "idPaciente",
         "nomePaciente",
+        "cidadePaciente",
         "idHospital",
         "nomeHospital",
         "idMedico",
@@ -45,6 +46,8 @@ public class ConsultaDTO {
     private Long idPaciente;
 
     private String nomePaciente;
+
+    private String cidadePaciente;
 
     @NotNull(message = "O ID do hospital é obrigatório.")
     private Long idHospital;
