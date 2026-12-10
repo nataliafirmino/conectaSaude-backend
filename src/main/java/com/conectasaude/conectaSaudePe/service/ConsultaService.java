@@ -94,7 +94,6 @@ public class ConsultaService {
     }
 
     public ConsultaDTO atualizarStatus(Long idConsulta, StatusConsulta novoStatus) {
-
         Consulta consulta = consultaRepository.findById(idConsulta)
                 .orElseThrow(() -> new RuntimeException(
                         "Consulta não encontrada com o ID: " + idConsulta
@@ -129,6 +128,13 @@ public class ConsultaService {
         return ConsultaToDto(atualizada);
     }
 
+    private boolean isExame(String tipo) {
+        if (tipo == null) {
+            return false;
+        }
+        return tipo.trim().toUpperCase().contains("EXAME");
+    }
+
     private ConsultaDTO ConsultaToDto(Consulta consulta) {
         ConsultaDTO consultaDto = new ConsultaDTO();
         consultaDto.setId(consulta.getId());
@@ -137,23 +143,37 @@ public class ConsultaService {
         consultaDto.setHoraAgendamento(consulta.getHoraAgendamento());
         consultaDto.setStatus(consulta.getStatus());
 
-        consultaDto.setIdPaciente(consulta.getPaciente().getId());
-        consultaDto.setNomePaciente(
-                consulta.getPaciente().getUsuario() != null
-                        ? consulta.getPaciente().getUsuario().getNome()
-                        : null
-        );
+        if (consulta.getPaciente() != null) {
+            consultaDto.setIdPaciente(consulta.getPaciente().getId());
+            consultaDto.setNomePaciente(
+                    consulta.getPaciente().getUsuario() != null
+                            ? consulta.getPaciente().getUsuario().getNome()
+                            : null
+            );
+            consultaDto.setCidadePaciente(consulta.getPaciente().getCidadeOrigem());
+        }
 
-        consultaDto.setCidadePaciente(
-                consulta.getPaciente().getCidadeOrigem()
-        );
+        if (consulta.getHospital() != null) {
+            consultaDto.setIdHospital(consulta.getHospital().getId());
+            consultaDto.setNomeHospital(consulta.getHospital().getNome());
+        }
 
-        consultaDto.setIdHospital(consulta.getHospital().getId());
-        consultaDto.setNomeHospital(consulta.getHospital().getNome());
+        boolean isExames = isExame(consulta.getTipo());
 
-        consultaDto.setIdMedico(consulta.getMedico().getId());
-        consultaDto.setNomeMedico(consulta.getMedico().getNome());
-        consultaDto.setEspecialidadeMedico(consulta.getMedico().getEspecialidade());
+        if (consulta.getMedico() != null) {
+            consultaDto.setIdMedico(consulta.getMedico().getId());
+            if (isExames) {
+                consultaDto.setNomeMedico("Equipe de Diagnóstico");
+                consultaDto.setEspecialidadeMedico("Exame de imagem");
+            } else {
+                consultaDto.setNomeMedico(consulta.getMedico().getNome());
+                consultaDto.setEspecialidadeMedico(consulta.getMedico().getEspecialidade());
+            }
+        } else if (isExames) {
+            consultaDto.setNomeMedico("Equipe de Diagnóstico");
+            consultaDto.setEspecialidadeMedico("Exame de imagem");
+        }
+
         return consultaDto;
     }
 }
